@@ -1,10 +1,10 @@
+
 import dotenv from 'dotenv';
 
 const environment = process.env.TEST_ENV || 'qa';
 
 dotenv.config({
-    path: `.env.${environment}`,
-    override: true
+    path: `.env.${environment}`
 });
 
 export const API_BASE_URL =
@@ -14,5 +14,7 @@ export const API_USERNAME = process.env.API_USERNAME;
 export const API_PASSWORD = process.env.API_PASSWORD;
 
 if (!API_USERNAME || !API_PASSWORD) {
-    throw new Error(`API credentials missing for environment: ${environment}`);
+    throw new Error(
+        `API credentials missing for environment: ${environment}`
+    );
 }

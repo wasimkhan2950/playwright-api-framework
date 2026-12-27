@@ -1,80 +1,34 @@
-
 import { test, expect } from '../fixtures/api.fixture.js';
 
-test('Create, retrieve, update and delete a booking', async ({
-    request,
-    bookingClient
-}) => {
+test('Retrieve and update a booking', async ({ booking, bookingClient }) => {
 
-    const bookingData = {
-        firstname: 'Wasim',
-        lastname: 'Khan',
-        totalprice: 1500,
-        depositpaid: true,
-        bookingdates: {
-            checkin: '2027-01-10',
-            checkout: '2027-01-15'
-        },
-        additionalneeds: 'Breakfast'
-    };
+    await test.step('Retrieve booking', async () => {
+        const response = await bookingClient.getBooking(booking.id);
 
-    let bookingId;
+        expect(response.status()).toBe(200);
 
-    try {
-        // CREATE
-        await test.step('Create booking', async () => {
-            const response = await request.post('/booking', {
-                data: bookingData
-            });
+        const result = await response.json();
 
-            expect(response.status()).toBe(200);
+        expect(result.firstname).toBe(booking.data.firstname);
+        expect(result.lastname).toBe(booking.data.lastname);
+    });
 
-            const result = await response.json();
-            bookingId = result.bookingid;
+    await test.step('Update booking', async () => {
+        const updatedData = {
+            ...booking.data,
+            firstname: 'Wasim Updated'
+        };
 
-            expect(bookingId).toBeTruthy();
-        });
+        const response = await bookingClient.updateBooking(
+            booking.id,
+            updatedData
+        );
 
-        // RETRIEVE
-        await test.step('Retrieve booking', async () => {
-            const response = await bookingClient.getBooking(bookingId);
+        expect(response.status()).toBe(200);
 
-            expect(response.status()).toBe(200);
+        const result = await response.json();
 
-            const result = await response.json();
+        expect(result.firstname).toBe('Wasim Updated');
+    });
 
-            expect(result.firstname).toBe('Wasim');
-            expect(result.lastname).toBe('Khan');
-        });
-
-        // UPDATE
-        await test.step('Update booking', async () => {
-            const updatedData = {
-                ...bookingData,
-                firstname: 'Wasim Updated'
-            };
-
-            const response = await bookingClient.updateBooking(
-                bookingId,
-                updatedData
-            );
-
-            expect(response.status()).toBe(200);
-
-            const result = await response.json();
-
-            expect(result.firstname).toBe('Wasim Updated');
-        });
-
-    } finally {
-
-        // DELETE
-        if (bookingId) {
-            await test.step('Delete booking', async () => {
-                const response = await bookingClient.deleteBooking(bookingId);
-
-                expect(response.status()).toBe(201);
-            });
-        }
-    }
 });
